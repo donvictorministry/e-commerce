@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="blocker.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1877F2">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Control Center</title>
+<link rel="manifest" id="dvMf">
+<style>
+:root{--blue:#1877F2;--navy:#0A3F8F;--gold:#E9B93C;--bg:#E7EDF5;--text:#121212;--mut:#4A5568}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;background:var(--bg);color:var(--text);font-family:Roboto,Arial,sans-serif;font-size:19px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{min-height:100dvh}
+button,input,textarea,select{font-family:inherit;font-size:19px}
+.scr{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px}
+.scr.on{display:flex}
+.card{width:100%;background:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;border:1px solid rgba(10,63,143,.12)}
+h1,h2,h3{color:var(--navy);font-weight:900;line-height:1.3}h1{font-size:27px;text-align:center}h2{font-size:23px}h3{font-size:19px}
+p{line-height:1.55}.mut{color:var(--mut);font-size:17px}
+.btn{width:100%;min-height:56px;border:3px solid var(--gold);border-radius:999px;background:var(--navy);color:#fff;font-weight:900;padding:10px 16px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.55}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--navy)}.btn.red{background:#C62828;border-color:#C62828}.btn.wa{background:#25D366;border-color:#fff}
+.btn.sm{width:auto;min-height:44px;font-size:17px;padding:6px 16px}
+.inp{width:100%;border:2px solid rgba(10,63,143,.25);border-radius:14px;padding:12px 14px;background:#fff;color:var(--text)}
+textarea.inp{min-height:110px;resize:vertical;line-height:1.5}
+.lbl{font-size:17px;font-weight:700;color:var(--navy)}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;font-size:17px;cursor:pointer;padding:8px}
+#sGate.on{background:linear-gradient(160deg,#0A3F8F,#1877F2)}
+#sGate h1{color:#fff;user-select:none;-webkit-user-select:none}
+#logo{width:132px;height:132px;border-radius:50%;border:4px solid var(--gold);background:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#logo svg{width:68px;height:68px}
+#cd{font-size:44px;font-weight:900;color:var(--navy);text-align:center}
+#code{text-align:center;letter-spacing:8px;font-size:27px;font-weight:900}
+#sApp{display:none;flex-direction:column;min-height:100dvh;padding-bottom:84px}#sApp.on{display:flex}
+.hd{position:sticky;top:0;z-index:5;height:72px;background:var(--blue);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:4px solid var(--gold)}
+.hd svg{width:34px;height:34px;flex-shrink:0}.hd b{flex:1;font-size:21px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd button{background:#fff;color:var(--navy);border:0;border-radius:999px;font-weight:900;font-size:17px;padding:8px 16px;cursor:pointer}
+#main{display:flex;flex-direction:column;gap:12px;padding:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;height:72px;background:#fff;border-top:1px solid rgba(10,63,143,.2);display:flex}
+.nav button{flex:1;min-width:0;border:0;background:none;color:var(--mut);font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.nav button.on{color:var(--blue)}
+.nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#F0F4FA;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}.stat b{font-size:25px;color:var(--navy);font-weight:900;overflow-wrap:anywhere}.stat span{font-size:17px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:4px 14px;font-size:17px;font-weight:700;background:#E3E8F0;color:var(--mut)}
+.chip.on,.chip.Live,.chip.Paid,.chip.Delivered{background:#D7F5DF;color:#1B7A3A}.chip.off,.chip.Rejected,.chip.Cancelled,.chip.Active{background:#FDE0E0;color:#B3261E}.chip.Pending,.chip.New,.chip.Hidden{background:#FFF1CC;color:#8A6100}.chip.Lifted{background:#E3E8F0;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}.row small{display:block;font-size:17px;color:var(--mut)}
+.sw{width:58px;height:32px;border-radius:16px;border:0;background:#B0BAC9;position:relative;flex-shrink:0;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}.sw.on{background:var(--blue)}.sw.on::after{left:29px}
+.bar{display:flex;align-items:center;gap:8px;font-size:17px}.bar i{flex:1;height:10px;border-radius:5px;background:#DDE5F2;overflow:hidden;display:block}.bar u{display:block;height:100%;background:var(--blue)}
+.rv{background:#F0F4FA;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}.rv .t{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.seg{display:flex;gap:8px}.seg .btn{min-height:48px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:flex;align-items:center;justify-content:center}
+.bx{width:92%;max-height:88dvh;overflow-y:auto;background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.sp{position:fixed;inset:0;z-index:4000;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+.sp i{width:56px;height:56px;border:6px solid #DDE5F2;border-top-color:var(--blue);border-radius:50%;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:5000;background:#323232;color:#fff;font-size:17px;border-radius:999px;padding:12px 22px;width:max-content;max-width:92%;text-align:center}
+</style>
+</head>
+<body>
+
+<main class="scr" id="sUrl">
+  <h1>Connection</h1>
+  <div class="card">
+    <p>Paste your Google Apps Script web app URL to continue.</p>
+    <input class="inp" id="url" type="url" inputmode="url" autocomplete="off" placeholder="Paste web app URL">
+    <button class="btn" id="saveUrl" type="button">Save and Continue</button>
+    <button class="link" id="urlBack" type="button">Back</button>
+  </div>
+</main>
+
+<main class="scr" id="sGate">
+  <button id="logo" type="button" aria-label="Admin Control Center">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#E9B93C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>
+  </button>
+  <h1 id="gateTitle">Admin Control Center</h1>
+</main>
+
+<main class="scr" id="sSend">
+  <h1>Admin Verification</h1>
+  <div class="card">
+    <p>A verification code will be sent to your registered email.</p>
+    <button class="btn" id="sendCode" type="button">Send me code</button>
+    <button class="link" id="backGate" type="button">Back</button>
+  </div>
+</main>
+
+<main class="scr" id="sVerify">
+  <h1>Enter Code</h1>
+  <div class="card">
+    <div id="cd">10:00</div>
+    <input class="inp" id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+    <button class="btn" id="verify" type="button">Verify</button>
+    <button class="link" id="resend" type="button">Send a new code</button>
+  </div>
+</main>
+
+<div id="sApp">
+  <header class="hd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>
+    <b>Admin Control Center</b>
+    <button id="logout" type="button">Logout</button>
+  </header>
+  <div id="main"></div>
+  <nav class="nav" id="nav">
+    <button data-t="ov" type="button"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Overview</button>
+    <button data-t="or" type="button"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders</button>
+    <button data-t="pd" type="button"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Catalog</button>
+    <button data-t="rv" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Reviews</button>
+    <button data-t="cf" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Controls</button>
+  </nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  var URLK = 'dv_adm_url', SESK = 'dv_adm_ses';
+  var api = null, tok = null, D = null, cdT = null, cdEnd = 0, rvFilter = 'All', rvItems = [], rvMore = false, orFilter = 'All', orItems = [], orMore = false;
+
+  try {
+    var mf = { name: 'Admin Control Center', short_name: 'Admin', start_url: location.pathname, display: 'standalone', background_color: '#E7EDF5', theme_color: '#1877F2' };
+    $('dvMf').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(mf));
+  } catch (e) {}
+
+  function ls(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function lset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function ldel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function h(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function btn(t, c, f) { var b = h('button', 'btn ' + (c || ''), t); b.type = 'button'; if (f) b.onclick = f; return b; }
+  function sm(t, c, f) { var b = btn(t, c, f); b.classList.add('sm'); return b; }
+
+  /* ---------- reusable modal, spinner, toast ---------- */
+  function modal(o) {
+    var ov = h('div', 'ov'), bx = h('div', 'bx'), ac = h('div'); ac.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    if (o.title) bx.appendChild(h('h2', '', o.title));
+    if (typeof o.body === 'string') bx.appendChild(h('p', '', o.body)); else if (o.body) bx.appendChild(o.body);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    (o.actions || [{ t: 'OK' }]).forEach(function (a) { ac.appendChild(btn(a.t, a.k, function () { if (a.f && a.f(close) === false) return; close(); })); });
+    bx.appendChild(ac); ov.appendChild(bx); document.body.appendChild(ov);
+    return close;
+  }
+  function notice(t, m) { modal({ title: t, body: m }); }
+  function confirmBox(t, m, label, danger, go) { modal({ title: t, body: m, actions: [{ t: label, k: danger ? 'red' : '', f: function () { go(); } }, { t: 'Cancel', k: 'ghost' }] }); }
+  var spEl = null;
+  function spin(on) {
+    if (on && !spEl) { spEl = h('div', 'sp'); spEl.appendChild(h('i')); document.body.appendChild(spEl); }
+    if (!on && spEl) { spEl.parentNode.removeChild(spEl); spEl = null; }
+  }
+  function toast(m) { var t = h('div', 'toast', m); document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3200); }
+
+  /* ---------- backend (plain text POST, only on explicit admin actions) ---------- */
+  async function raw(a, x) {
+    x = x || {}; x.a = a; x.t = tok;
+    try {
+      var f = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(x), redirect: 'follow' });
+      return await f.json();
+    } catch (e) { return { ok: false, code: 'NET', msg: 'Unable to reach the backend. Check the web app URL, your connection, and that the deployment access is set to Anyone.' }; }
+  }
+  async function call(a, x, quiet) {
+    spin(true);
+    var r = await raw(a, x);
+    spin(false);
+    if (r && r.code === 'AUTH' && tok) { endSession(); notice('Session ended', r.msg); return null; }
+    if (!r || !r.ok) { if (!quiet) notice('Unable to continue', (r && r.msg) || 'Something went wrong.'); return null; }
+    return r;
+  }
+
+  /* ---------- screens and session ---------- */
+  function show(id) { ['sUrl', 'sGate', 'sSend', 'sVerify', 'sApp'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); window.scrollTo(0, 0); }
+  function endSession() { tok = null; ldel(SESK); clearInterval(cdT); show('sGate'); }
+
+  $('saveUrl').onclick = function () {
+    var u = $('url').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { notice('Invalid URL', 'Please paste your Google Apps Script web app URL.'); return; }
+    api = u; lset(URLK, u); $('url').value = ''; show('sGate'); toast('Connection saved.');
+  };
+  $('urlBack').onclick = function () { $('url').value = ''; show('sGate'); };
+  $('backGate').onclick = function () { show('sGate'); };
+  var taps = 0, tapT;
+  $('logo').onclick = function () {
+    taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
+    if (taps >= 4) { taps = 0; show(api ? 'sSend' : 'sUrl'); }
+  };
+  var tt = 0, ttT;
+  $('gateTitle').onclick = function () {
+    tt++; clearTimeout(ttT); ttT = setTimeout(function () { tt = 0; }, 2000);
+    if (tt >= 7) { tt = 0; show('sUrl'); }
+  };
+  async function sendCode() {
+    var r = await call('adm_send'); if (!r) return;
+    toast('Verification code has been sent to your registered email.');
+    $('code').value = ''; $('verify').disabled = false;
+    cdEnd = Date.now() + 600000; clearInterval(cdT); tick(); cdT = setInterval(tick, 500);
+    show('sVerify');
+  }
+  function tick() {
+    var s = Math.max(0, Math.ceil((cdEnd - Date.now()) / 1000));
+    $('cd').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    if (!s) { clearInterval(cdT); $('verify').disabled = true; }
+  }
+  $('sendCode').onclick = sendCode; $('resend').onclick = sendCode;
+  $('verify').onclick = async function () {
+    var c = $('code').value.replace(/\D/g, '');
+    if (c.length !== 6) { toast('Please enter the 6-digit code.'); return; }
+    var r = await call('adm_verify', { c: c }); if (!r) return;
+    clearInterval(cdT); tok = r.t; lset(SESK, { t: r.t, x: r.x });
+    toast('You have been verified.'); enter();
+  };
+  $('logout').onclick = async function () { spin(true); await raw('adm_logout'); spin(false); tok = null; ldel(SESK); show('sGate'); toast('You have been logged out.'); };
+  function expiry() { var s = ls(SESK); if (tok && s && s.x < Date.now()) { endSession(); notice('Session ended', 'Your six-hour session has expired. Please verify again.'); } }
+  setInterval(expiry, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) expiry(); });
+  function enter() { show('sApp'); go('ov'); }
+
+  /* ---------- helpers ---------- */
+  function sec(title) { var c = h('div', 'card'); if (title) c.appendChild(h('h2', '', title)); $('main').appendChild(c); return c; }
+  function num(n) { n = Number(n) || 0; return n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n); }
+  function money(n) { return '\u20A6' + (Number(n) || 0).toLocaleString('en-NG'); }
+  function waNum(p) { var d = String(p).replace(/\D/g, ''); return d.charAt(0) === '0' ? '234' + d.slice(1) : d; }
+  function rowKV(k, v) { var r = h('div', 'row'); r.appendChild(h('span', '', k)); r.appendChild(h('b', '', String(v))); return r; }
+  function stars(n) { return '\u2605'.repeat(n) + '\u2606'.repeat(5 - n); }
+  function toggle(parent, label, desc, key, on) {
+    var r = h('div', 'row'), l = h('div'), sw = h('button', 'sw' + (on ? ' on' : '')); sw.type = 'button'; sw.setAttribute('aria-label', label);
+    l.appendChild(h('span', '', label)); if (desc) l.appendChild(h('small', '', desc));
+    sw.onclick = async function () {
+      var nv = !sw.classList.contains('on'), o = {}; o[key] = nv;
+      if (await call('adm_cfg', { set: o })) { sw.classList.toggle('on', nv); D.cfg[key] = nv ? 'TRUE' : 'FALSE'; toast('Saved.'); }
+    };
+    r.appendChild(l); r.appendChild(sw); parent.appendChild(r);
+  }
+  function fieldSave(parent, label, key, val, opts) {
+    parent.appendChild(h('p', 'lbl', label));
+    var i = h('input', 'inp'); i.value = val || ''; if (opts && opts.num) i.inputMode = 'numeric'; if (opts && opts.max) i.maxLength = opts.max;
+    parent.appendChild(i);
+    parent.appendChild(sm('Save', 'ghost', async function () { var o = {}; o[key] = i.value; if (await call('adm_cfg', { set: o })) { D.cfg[key] = i.value; toast('Saved.'); } }));
+  }
+
+  function areaSave(parent, label, key, val, max) {
+    parent.appendChild(h('p', 'lbl', label));
+    var t = h('textarea', 'inp'); t.value = val || ''; t.maxLength = max || 300; parent.appendChild(t);
+    parent.appendChild(sm('Save', 'ghost', async function () { var o = {}; o[key] = t.value; if (await call('adm_cfg', { set: o })) { D.cfg[key] = t.value; toast('Saved.'); } }));
+  }
+
+  /* ---------- tabs ---------- */
+  $('nav').onclick = function (e) { var b = e.target.closest('button'); if (b) go(b.getAttribute('data-t')); };
+  async function go(t) {
+    Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    $('main').innerHTML = '';
+    if (t === 'ov' || t === 'cf') { var r = await call('adm_dash'); if (!r) return; D = r; if (t === 'ov') ov(); else cf(); }
+    if (t === 'or') { orItems = []; await loadOr(0); }
+    if (t === 'pd') await prods();
+    if (t === 'rv') { rvItems = []; await loadRv(0); }
+  }
+
+  /* overview */
+  function ov() {
+    var c = D.cfg;
+    var a = sec('Store status'), ch = h('div', 'chips');
+    [['Orders', 'OrdersEnabled'], ['Reviews', 'ReviewEnabled'], ['Submissions', 'SubmissionsEnabled'], ['Voting', 'VotingEnabled'], ['Star ratings', 'RatingsEnabled'], ['User reviews', 'UserReviewsEnabled'], ['review.js', 'ReviewJsEnabled'], ['Announcement', 'AnnouncementEnabled']].forEach(function (x) {
+      var on = String(c[x[1]]).toUpperCase() === 'TRUE'; ch.appendChild(h('span', 'chip ' + (on ? 'on' : 'off'), x[0] + (on ? ': ON' : ': OFF')));
+    });
+    a.appendChild(ch);
+    var b = sec('Sales'), g = h('div', 'grid');
+    [['Revenue (paid)', money(D.orders.revenue)], ['New orders', D.orders.New], ['Paid', D.orders.Paid], ['Delivered', D.orders.Delivered], ['Page views', num(D.stat.v)], ['Orders placed', num(D.stat.o)]].forEach(function (x) {
+      var s = h('div', 'stat'); s.appendChild(h('b', '', String(x[1]))); s.appendChild(h('span', '', x[0])); g.appendChild(s);
+    });
+    b.appendChild(g);
+    var rs = sec('Reviews'), g2 = h('div', 'grid');
+    [['Live reviews', num(D.stat.r)], ['Ratings', num(D.stat.g)], ['Votes', num(D.stat.t)], ['Average', Number(D.stat.a).toFixed(1)]].forEach(function (x) {
+      var s = h('div', 'stat'); s.appendChild(h('b', '', String(x[1]))); s.appendChild(h('span', '', x[0])); g2.appendChild(s);
+    });
+    rs.appendChild(g2);
+    var cc = h('div', 'chips');
+    ['Live', 'Pending', 'Rejected'].forEach(function (k) { cc.appendChild(h('span', 'chip ' + k, k + ': ' + D.counts[k])); });
+    cc.appendChild(h('span', 'chip Active', 'Banned: ' + D.bans));
+    rs.appendChild(cc);
+    var it = sec('Product interest');
+    it.appendChild(h('p', 'mut', 'Views, add-to-carts, WhatsApp taps and units ordered.'));
+    if (!D.intent.length) it.appendChild(h('p', 'mut', 'No products yet.'));
+    D.intent.forEach(function (x) {
+      var r = h('div', 'rv'), ch2 = h('div', 'chips');
+      r.appendChild(h('b', '', x.t));
+      ch2.appendChild(h('span', 'chip', 'Views: ' + x.v)); ch2.appendChild(h('span', 'chip', 'Carts: ' + x.c)); ch2.appendChild(h('span', 'chip', 'Ordered: ' + x.o));
+      ch2.appendChild(h('span', 'chip', x.n ? 'Rating: ' + Number(x.a).toFixed(1) + ' (' + x.n + ')' : 'No ratings'));
+      r.appendChild(ch2); it.appendChild(r);
+    });
+    var d = sec('Page views, last 7 days'), mx = Math.max.apply(null, D.an.day.map(function (x) { return x[1]; }).concat([1]));
+    D.an.day.forEach(function (x) {
+      var r = h('div', 'bar'), t = h('i'), u = h('u'); u.style.width = Math.round(x[1] / mx * 100) + '%'; t.appendChild(u);
+      r.appendChild(h('span', '', x[0].slice(5))); r.appendChild(t); r.appendChild(h('span', '', String(x[1]))); d.appendChild(r);
+    });
+    var e = sec('Visitors');
+    e.appendChild(h('h3', '', 'Top countries'));
+    if (!D.an.co.length) e.appendChild(h('p', 'mut', 'No data yet.'));
+    D.an.co.forEach(function (x) { e.appendChild(rowKV(x[0], x[1])); });
+    e.appendChild(h('h3', '', 'Platforms'));
+    D.an.pl.forEach(function (x) { e.appendChild(rowKV(x[0], x[1])); });
+    var f = sec('Database tabs');
+    Object.keys(D.tabs).forEach(function (k) { var r = h('div', 'row'); r.appendChild(h('span', '', k + ' (' + D.tabs[k].n + ')')); r.appendChild(h('span', 'chip ' + (D.tabs[k].on ? 'on' : 'off'), D.tabs[k].on ? 'ON' : 'OFF')); f.appendChild(r); });
+    var l = sec('Recent activity');
+    if (!D.audit.length) l.appendChild(h('p', 'mut', 'No activity yet.'));
+    D.audit.forEach(function (x) { var r = h('div'); r.appendChild(h('b', '', x.a)); r.appendChild(h('p', 'mut', x.t + ' - ' + x.m)); l.appendChild(r); });
+  }
+
+  /* orders */
+  function filters(list, cur2, set) {
+    var f = h('div', 'chips');
+    list.forEach(function (k) { f.appendChild(sm(k, k === cur2 ? '' : 'ghost', function () { set(k); })); });
+    return f;
+  }
+  async function loadOr(off) {
+    var r = await call('adm_orders', { s: orFilter, o: off }); if (!r) return;
+    orItems = off ? orItems.concat(r.items) : r.items; orMore = r.more; drawOr();
+  }
+  function drawOr() {
+    var m = $('main'); m.innerHTML = '';
+    m.appendChild(filters(['All', 'New', 'Paid', 'Delivered', 'Cancelled'], orFilter, function (k) { orFilter = k; loadOr(0); }));
+    if (!orItems.length) m.appendChild(h('div', 'card', 'No orders found.'));
+    orItems.forEach(function (x) {
+      var c = h('div', 'rv'), t = h('div', 't');
+      t.appendChild(h('b', '', x.n)); t.appendChild(h('span', 'chip ' + x.st, x.st));
+      c.appendChild(t);
+      c.appendChild(h('p', 'mut', x.i + ' | ' + x.d + ' ' + x.t));
+      x.it.forEach(function (i) { c.appendChild(h('p', '', i.t + (i.q > 1 ? ' x' + i.q : '') + ' - ' + money(i.a))); });
+      c.appendChild(h('p', '', 'Total: ' + money(x.tot)));
+      c.appendChild(h('p', 'mut', 'Phone: ' + x.ph + (x.em ? ' | ' + x.em : '')));
+      if (x.nt) c.appendChild(h('p', 'mut', 'Note: ' + x.nt));
+      var a = h('div', 'acts');
+      a.appendChild(sm('Message', 'wa', function () { window.open('https://wa.me/' + waNum(x.ph) + '?text=' + encodeURIComponent('Hello ' + x.n + ', about your order ' + x.i + ':'), '_blank', 'noopener'); }));
+      if (x.st === 'New') a.appendChild(sm('Mark paid', '', function () { setOr(x, 'Paid'); }));
+      if (x.st === 'Paid') a.appendChild(sm('Delivered', '', function () { setOr(x, 'Delivered'); }));
+      if (x.st !== 'Cancelled' && x.st !== 'Delivered') a.appendChild(sm('Cancel', 'red', function () { confirmBox('Cancel order', 'The order will be cancelled and any stock will be returned. This cannot be undone.', 'Cancel order', true, function () { setOr(x, 'Cancelled'); }); }));
+      c.appendChild(a); m.appendChild(c);
+    });
+    if (orMore) m.appendChild(btn('Show more', 'ghost', function () { loadOr(orItems.length); }));
+  }
+  async function setOr(x, s) { if (await call('adm_order_status', { i: x.i, s: s })) { toast('Order set to ' + s + '.'); loadOr(0); } }
+
+  /* products, banners and FAQ */
+  var pdSec = 'Products';
+  var CATS = ['Christian eBooks', 'Other Books', 'Christian Collectibles', 'Christian Education Courses', 'Christian Leadership Courses', 'General Leadership Programs', 'Church Administration Training', 'Certificate Programs', 'Diploma Programs', 'Bachelor Degree Programs', 'Websites', 'PWA Apps', 'One-on-One Tutorship', 'Research & Writing Support'];
+  var TYPES = ['eBook', 'Book', 'Collectible', 'Course', 'Training', 'Program', 'Certificate', 'Diploma', 'Degree', 'Website', 'PWA', 'Tutorship', 'Service'];
+  async function prods() {
+    var m = $('main'); m.innerHTML = '';
+    m.appendChild(filters(['Products', 'Banners', 'FAQ'], pdSec, function (k) { pdSec = k; prods(); }));
+    if (pdSec === 'Products') await prodList(m); else if (pdSec === 'Banners') await banList(m); else await faqList(m);
+  }
+  function lbl(b, text) { b.appendChild(h('p', 'lbl', text)); }
+  function inp(v, ph, o) { var i = h('input', 'inp'); i.value = v == null ? '' : v; i.placeholder = ph || ''; if (o) for (var k in o) i[k] = o[k]; return i; }
+  function area(v, ph, max) { var t = h('textarea', 'inp'); t.value = v || ''; t.placeholder = ph || ''; t.maxLength = max || 2000; return t; }
+  function chipsFor(list, target) {
+    var w = h('div', 'chips');
+    list.forEach(function (x) { w.appendChild(sm(x, 'ghost', function () { target.value = x; })); });
+    return w;
+  }
+  function switchRow(b, label, on, set) {
+    var r = h('div', 'row'), sw = h('button', 'sw' + (on ? ' on' : '')); sw.type = 'button';
+    sw.onclick = function () { on = !on; sw.classList.toggle('on', on); set(on); };
+    r.appendChild(h('span', '', label)); r.appendChild(sw); b.appendChild(r);
+  }
+  async function prodList(m) {
+    var r = await call('adm_prods'); if (!r) return;
+    if (!D) { var d0 = await call('adm_dash', null, true); if (d0) D = d0; }
+    m.appendChild(btn('Add product', '', function () { prodForm(null); }));
+    if (!r.items.length) m.appendChild(h('div', 'card', 'No products yet. Tap Add product to create your first one.'));
+    r.items.forEach(function (p) {
+      var c = h('div', 'rv'), t = h('div', 't');
+      t.appendChild(h('b', '', p.t)); t.appendChild(h('span', 'chip ' + p.st, p.st)); if (p.f) t.appendChild(h('span', 'chip New', 'Top pick'));
+      c.appendChild(t);
+      c.appendChild(h('p', 'mut', p.c + ' | ' + p.ty + ' | ' + (p.pt === 'Fixed' ? money(p.p) : p.pt === 'Donation' ? 'Customer chooses' + (p.p ? ' from ' + money(p.p) : '') : 'Free') + (p.op > p.p ? ' (was ' + money(p.op) + ')' : '') + ' | Seats: ' + (p.k === null ? 'unlimited' : p.k)));
+      var a = h('div', 'acts');
+      a.appendChild(sm('Edit', '', function () { prodForm(p); }));
+      a.appendChild(sm(p.st === 'Live' ? 'Hide' : 'Show', 'ghost', async function () { var q = toSave(p); q.st = p.st === 'Live' ? 'Hidden' : 'Live'; if (await call('adm_prod_save', q)) { toast('Saved.'); prods(); } }));
+      a.appendChild(sm('Delete', 'red', function () { confirmBox('Delete product', 'This product will be removed from the store. Orders and reviews already recorded stay in your sheet.', 'Delete', true, async function () { if (await call('adm_prod_del', { i: p.i })) { toast('Product deleted.'); prods(); } }); }));
+      c.appendChild(a); m.appendChild(c);
+    });
+  }
+  function toSave(p) { return { i: p.i, ti: p.t, c: p.c, ty: p.ty, d: p.d, hl: p.hl, im: p.im, pt: p.pt, p: p.p, op: p.op, al: p.al, an: p.an, k: p.k === null ? '' : p.k, f: p.f, s: p.s, st: p.st }; }
+  function prodForm(p) {
+    var b = h('div'); b.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+    lbl(b, 'Title'); var ti = inp(p && p.t, 'Product name', { maxLength: 120 }); b.appendChild(ti);
+    lbl(b, 'Category (tap a suggestion or type your own)'); var c = inp(p ? p.c : '', 'e.g. Christian eBooks', { maxLength: 40 }); b.appendChild(c); b.appendChild(chipsFor(CATS, c));
+    lbl(b, 'Type'); var ty = inp(p ? p.ty : '', 'e.g. eBook, Course, Diploma', { maxLength: 30 }); b.appendChild(ty); b.appendChild(chipsFor(TYPES, ty));
+    lbl(b, 'Description (required)'); var d = area(p && p.d, 'Describe the product. New lines become new paragraphs.', 2000); b.appendChild(d);
+    lbl(b, 'What you get (one point per line, optional)'); var hl = area(p && p.hl, 'Instant access after confirmation\n120 pages', 800); hl.style.minHeight = '80px'; b.appendChild(hl);
+    lbl(b, 'Picture links (required, one per line, up to 6)'); var im = area(p && p.im, 'https://yourdomain.com/images/cover.jpg', 1200); im.style.minHeight = '80px'; b.appendChild(im);
+    var pt = p ? p.pt : 'Fixed', seg = h('div', 'seg'), sb = {};
+    ['Fixed', 'Donation', 'Free'].forEach(function (k) { var q = btn(k, k === pt ? '' : 'ghost', function () { pt = k; Object.keys(sb).forEach(function (x) { sb[x].className = 'btn sm ' + (x === pt ? '' : 'ghost'); }); }); q.classList.add('sm'); sb[k] = q; seg.appendChild(q); });
+    lbl(b, 'Price type (Donation lets the customer choose the amount)'); b.appendChild(seg);
+    lbl(b, 'Price in Naira (or suggested amount)'); var pr = inp(p ? p.p : '', '0', { type: 'number', inputMode: 'numeric' }); b.appendChild(pr);
+    lbl(b, 'Old price in Naira (optional, shows a discount)'); var op = inp(p && p.op ? p.op : '', '', { type: 'number', inputMode: 'numeric' }); b.appendChild(op);
+    lbl(b, 'Access link (shown to the customer only after you confirm payment)'); var al = inp(p && p.al, 'https://...', { maxLength: 400 }); b.appendChild(al);
+    lbl(b, 'Access note (optional, also shown after confirmation)'); var an = area(p && p.an, 'e.g. Open the link and download your copy.', 300); an.style.minHeight = '70px'; b.appendChild(an);
+    lbl(b, 'Seats available (leave empty for unlimited)'); var sk = inp(p && p.k !== null ? p.k : '', 'Unlimited', { type: 'number', inputMode: 'numeric' }); b.appendChild(sk);
+    lbl(b, 'Sort order (smaller shows first)'); var so = inp(p ? p.s : 100, '100', { type: 'number', inputMode: 'numeric' }); b.appendChild(so);
+    var ft = !!(p && p.f), st = p ? p.st : 'Live';
+    switchRow(b, 'Top pick', ft, function (v) { ft = v; });
+    switchRow(b, 'Visible in the store', st === 'Live', function (v) { st = v ? 'Live' : 'Hidden'; });
+    modal({ title: p ? 'Edit product' : 'Add product', body: b, actions: [
+      { t: 'Save product', f: function (close) { (async function () {
+        if (ti.value.trim().length < 2) { toast('Please enter a title.'); return; }
+        if (!im.value.trim()) { toast('Add at least one picture link.'); return; }
+        if (d.value.trim().length < 20) { toast('Please write a description of at least 20 characters.'); return; }
+        var r = await call('adm_prod_save', { i: p ? p.i : '', ti: ti.value, c: c.value, ty: ty.value, d: d.value, hl: hl.value, im: im.value, pt: pt, p: pr.value, op: op.value, al: al.value, an: an.value, k: sk.value, f: ft, s: so.value, st: st });
+        if (r) { close(); toast('Product saved.'); prods(); }
+      })(); return false; } },
+      { t: 'Cancel', k: 'ghost' }] });
+  }
+  async function banList(m) {
+    var r = await call('adm_banners'); if (!r) return;
+    m.appendChild(btn('Add banner', '', function () { banForm(null); }));
+    m.appendChild(h('p', 'mut', 'Banners slide across the top of the home page. Each needs a picture link.'));
+    if (!r.items.length) m.appendChild(h('div', 'card', 'No banners yet.'));
+    r.items.forEach(function (x) {
+      var c = h('div', 'rv'), t = h('div', 't');
+      t.appendChild(h('b', '', x.t || 'Banner')); t.appendChild(h('span', 'chip ' + x.st, x.st)); c.appendChild(t);
+      c.appendChild(h('p', 'mut', x.im)); c.appendChild(h('p', 'mut', 'Opens: ' + (x.g || 'nothing')));
+      var a = h('div', 'acts');
+      a.appendChild(sm('Edit', '', function () { banForm(x); }));
+      a.appendChild(sm(x.st === 'Live' ? 'Hide' : 'Show', 'ghost', async function () { if (await call('adm_banner_save', { i: x.i, im: x.im, ti: x.t, g: x.g, s: x.s, st: x.st === 'Live' ? 'Hidden' : 'Live' })) { toast('Saved.'); prods(); } }));
+      a.appendChild(sm('Delete', 'red', function () { confirmBox('Delete banner', 'This banner will be removed.', 'Delete', true, async function () { if (await call('adm_banner_del', { i: x.i })) { toast('Banner deleted.'); prods(); } }); }));
+      c.appendChild(a); m.appendChild(c);
+    });
+  }
+  async function banForm(x) {
+    var pl = await call('adm_prods', null, true), items = pl ? pl.items : [], cats = [];
+    items.forEach(function (p) { if (cats.indexOf(p.c) < 0) cats.push(p.c); });
+    var b = h('div'); b.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+    lbl(b, 'Picture link (required)'); var im = inp(x && x.im, 'https://yourdomain.com/images/banner.jpg', { maxLength: 300 }); b.appendChild(im);
+    lbl(b, 'Title on the banner (optional)'); var ti = inp(x && x.t, '', { maxLength: 80 }); b.appendChild(ti);
+    lbl(b, 'When tapped, open'); var sel = h('select', 'inp');
+    var opts = [['', 'Nothing']].concat(items.map(function (p) { return ['product:' + p.i, 'Product: ' + p.t]; })).concat(cats.map(function (c) { return ['category:' + c, 'Category: ' + c]; }));
+    opts.forEach(function (o) { var op = h('option', '', o[1]); op.value = o[0]; if (x && x.g === o[0]) op.selected = true; sel.appendChild(op); });
+    b.appendChild(sel);
+    lbl(b, 'Sort order (smaller shows first)'); var so = inp(x ? x.s : 100, '100', { type: 'number', inputMode: 'numeric' }); b.appendChild(so);
+    var st = x ? x.st : 'Live'; switchRow(b, 'Visible', st === 'Live', function (v) { st = v ? 'Live' : 'Hidden'; });
+    modal({ title: x ? 'Edit banner' : 'Add banner', body: b, actions: [
+      { t: 'Save banner', f: function (close) { (async function () {
+        if (!im.value.trim()) { toast('Add a picture link.'); return; }
+        if (await call('adm_banner_save', { i: x ? x.i : '', im: im.value, ti: ti.value, g: sel.value, s: so.value, st: st })) { close(); toast('Banner saved.'); prods(); }
+      })(); return false; } },
+      { t: 'Cancel', k: 'ghost' }] });
+  }
+  async function faqList(m) {
+    var r = await call('adm_faqs'); if (!r) return;
+    m.appendChild(btn('Add question', '', function () { faqForm(null); }));
+    m.appendChild(h('p', 'mut', 'These appear in the general FAQ on the Help tab.'));
+    r.items.forEach(function (x) {
+      var c = h('div', 'rv'), t = h('div', 't');
+      t.appendChild(h('b', '', x.q)); t.appendChild(h('span', 'chip ' + x.st, x.st)); c.appendChild(t); c.appendChild(h('p', '', x.a));
+      var a = h('div', 'acts');
+      a.appendChild(sm('Edit', '', function () { faqForm(x); }));
+      a.appendChild(sm('Delete', 'red', function () { confirmBox('Delete question', 'This question will be removed from the FAQ.', 'Delete', true, async function () { if (await call('adm_faq_del', { i: x.i })) { toast('Question deleted.'); prods(); } }); }));
+      c.appendChild(a); m.appendChild(c);
+    });
+  }
+  function faqForm(x) {
+    var b = h('div'); b.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+    lbl(b, 'Question'); var q = area(x && x.q, '', 200); q.style.minHeight = '70px'; b.appendChild(q);
+    lbl(b, 'Answer'); var a = area(x && x.a, '', 600); b.appendChild(a);
+    lbl(b, 'Sort order (smaller shows first)'); var so = inp(x ? x.s : 100, '100', { type: 'number', inputMode: 'numeric' }); b.appendChild(so);
+    var st = x ? x.st : 'Live'; switchRow(b, 'Visible', st === 'Live', function (v) { st = v ? 'Live' : 'Hidden'; });
+    modal({ title: x ? 'Edit question' : 'Add question', body: b, actions: [
+      { t: 'Save', f: function (close) { (async function () {
+        if (q.value.trim().length < 5 || a.value.trim().length < 5) { toast('Please enter a question and an answer.'); return; }
+        if (await call('adm_faq_save', { i: x ? x.i : '', qu: q.value, ans: a.value, s: so.value, st: st })) { close(); toast('Saved.'); prods(); }
+      })(); return false; } },
+      { t: 'Cancel', k: 'ghost' }] });
+  }
+
+  /* reviews */
+  async function loadRv(off) {
+    var r = await call('adm_reviews', { s: rvFilter, o: off }); if (!r) return;
+    rvItems = off ? rvItems.concat(r.items) : r.items; rvMore = r.more; drawRv();
+  }
+  function drawRv() {
+    var m = $('main'); m.innerHTML = '';
+    m.appendChild(filters(['All', 'Live', 'Pending', 'Rejected'], rvFilter, function (k) { rvFilter = k; loadRv(0); }));
+    if (!rvItems.length) m.appendChild(h('div', 'card', 'No reviews found.'));
+    rvItems.forEach(function (x) {
+      var c = h('div', 'rv'), t = h('div', 't');
+      t.appendChild(h('b', '', 'Reader ' + x.u)); t.appendChild(h('span', 'chip ' + x.st, x.st)); if (!x.a) t.appendChild(h('span', 'chip off', 'Row disabled'));
+      c.appendChild(t);
+      c.appendChild(h('p', 'mut', x.d + ' ' + x.t + ' | ' + x.b + ' | ' + stars(x.s) + ' | Helpful ' + x.h));
+      c.appendChild(h('p', '', x.x));
+      if (x.r) c.appendChild(h('p', 'mut', 'Author reply: ' + x.r));
+      var a = h('div', 'acts');
+      if (x.st !== 'Live') a.appendChild(sm('Approve', '', function () { setSt(x, 'Live'); }));
+      if (x.st !== 'Rejected') a.appendChild(sm('Reject', 'ghost', function () { confirmBox('Reject review', 'This review will be excluded from public display until restored.', 'Reject', true, function () { setSt(x, 'Rejected'); }); }));
+      if (x.st !== 'Pending') a.appendChild(sm('Pending', 'ghost', function () { setSt(x, 'Pending'); }));
+      a.appendChild(sm(x.r ? 'Edit reply' : 'Reply', 'ghost', function () { replyRv(x); }));
+      a.appendChild(sm('Edit', 'ghost', function () { editRv(x); }));
+      a.appendChild(sm('Delete', 'red', function () { confirmBox('Delete review', 'This review will be permanently deleted.', 'Delete', true, async function () { if (await call('adm_delete', { i: x.i })) { toast('Review deleted.'); loadRv(0); } }); }));
+      a.appendChild(sm('Ban user', 'red', function () { banRv(x); }));
+      c.appendChild(a); m.appendChild(c);
+    });
+    if (rvMore) m.appendChild(btn('Show more', 'ghost', function () { loadRv(rvItems.length); }));
+  }
+  async function setSt(x, s) { if (await call('adm_status', { i: x.i, s: s })) { toast('Review set to ' + s + '.'); loadRv(0); } }
+  function editRv(x) {
+    var b = h('div'); b.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    var ta = h('textarea', 'inp'); ta.value = x.x; ta.maxLength = 400;
+    var sel = x.s, row = h('div', 'seg'), sb = [];
+    function paint() { sb.forEach(function (q, i) { q.className = 'btn sm ' + (i + 1 === sel ? '' : 'ghost'); }); }
+    for (var i = 1; i <= 5; i++) (function (n) { var q = btn(String(n), 'ghost', function () { sel = n; paint(); }); q.classList.add('sm'); sb.push(q); row.appendChild(q); })(i);
+    paint(); b.appendChild(ta); b.appendChild(h('p', 'mut', 'Star rating')); b.appendChild(row);
+    modal({ title: 'Edit review', body: b, actions: [
+      { t: 'Save', f: function (close) { (async function () { if (ta.value.trim().length < 5) { toast('Please enter at least 5 characters.'); return; } if (await call('adm_edit', { i: x.i, x: ta.value, s: sel })) { close(); toast('Review updated.'); loadRv(0); } })(); return false; } },
+      { t: 'Cancel', k: 'ghost' }] });
+  }
+  function replyRv(x) {
+    var b = h('div'); b.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    var ta = h('textarea', 'inp'); ta.value = x.r || ''; ta.maxLength = 200; ta.placeholder = 'Write a public reply (leave empty to remove)';
+    b.appendChild(h('p', 'mut', 'Your reply appears publicly under this review once it is Live (200 characters).')); b.appendChild(ta);
+    modal({ title: 'Author reply', body: b, actions: [
+      { t: 'Save reply', f: function (close) { (async function () { if (await call('adm_reply', { i: x.i, x: ta.value })) { close(); toast(ta.value.trim() ? 'Reply saved.' : 'Reply removed.'); loadRv(0); } })(); return false; } },
+      { t: 'Cancel', k: 'ghost' }] });
+  }
+  function banRv(x) {
+    var b = h('div'); b.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    var inp = h('input', 'inp'); inp.placeholder = 'Reason (optional)'; inp.maxLength = 120;
+    b.appendChild(h('p', '', 'This user and device will be blocked from orders, reviews, votes and ratings.')); b.appendChild(inp);
+    modal({ title: 'Ban user', body: b, actions: [
+      { t: 'Ban', k: 'red', f: function (close) { (async function () { if (await call('adm_ban', { i: x.i, r: inp.value })) { close(); toast('User banned.'); } })(); return false; } },
+      { t: 'Cancel', k: 'ghost' }] });
+  }
+
+  /* controls */
+  function cf() {
+    var c = D.cfg, m = $('main'); m.innerHTML = '';
+    var a = sec('Store details');
+    fieldSave(a, 'Store name', 'StoreName', c.StoreName, { max: 60 });
+    fieldSave(a, 'Tagline', 'Tagline', c.Tagline, { max: 120 });
+
+    var p = sec('Payment QR code (Naira only)');
+    p.appendChild(h('p', 'mut', 'These details go inside the QR code a customer scans after placing an order. Nothing else is shown.'));
+    fieldSave(p, 'Bank name', 'BankName', c.BankName, { max: 60 });
+    fieldSave(p, 'Account name', 'AccountName', c.AccountName, { max: 80 });
+    fieldSave(p, 'Account number', 'AccountNumber', c.AccountNumber, { num: true, max: 20 });
+    fieldSave(p, 'WhatsApp number (international format, digits only)', 'WhatsAppNumber', c.WhatsAppNumber, { num: true, max: 15 });
+    toggle(p, 'Accept orders', 'Turn off to pause ordering', 'OrdersEnabled', c.OrdersEnabled === 'TRUE');
+    var ct = sec('Home and Help content');
+    areaSave(ct, 'Payment instruction (shown under the QR code)', 'PayNote', c.PayNote, 300);
+    areaSave(ct, 'About us text (Help tab)', 'AboutText', c.AboutText, 600);
+    fieldSave(ct, 'Flash deal ends at (WAT, written 2026-12-31 23:59, empty for none)', 'DealEnds', c.DealEnds, { max: 16 });
+
+    var r = sec('Reviews');
+    toggle(r, 'Review functionality', 'Master switch for reviews, ratings and votes', 'ReviewEnabled', c.ReviewEnabled === 'TRUE');
+    toggle(r, 'Review submissions', 'Allow new reviews', 'SubmissionsEnabled', c.SubmissionsEnabled === 'TRUE');
+    toggle(r, 'Voting', 'Allow helpful votes', 'VotingEnabled', c.VotingEnabled === 'TRUE');
+    toggle(r, 'Star ratings', 'Allow five-star ratings', 'RatingsEnabled', c.RatingsEnabled === 'TRUE');
+    toggle(r, 'User reviews', 'Show reviews publicly', 'UserReviewsEnabled', c.UserReviewsEnabled === 'TRUE');
+    toggle(r, 'review.js', 'Turn the review engine on or off in the store', 'ReviewJsEnabled', c.ReviewJsEnabled === 'TRUE');
+    r.appendChild(h('p', 'mut', 'New reviews are published as:'));
+    var mg = h('div', 'seg');
+    ['Live', 'Pending'].forEach(function (k) { mg.appendChild(btn(k, k === c.ModerationDefault ? '' : 'ghost', async function () { if (await call('adm_cfg', { set: { ModerationDefault: k } })) { D.cfg.ModerationDefault = k; toast('Saved.'); cf(); } })); });
+    r.appendChild(mg);
+    r.appendChild(h('p', 'mut', 'Seconds between review submissions (0 to 21600).'));
+    var ri = h('input', 'inp'); ri.type = 'number'; ri.value = c.RateLimitSeconds; ri.inputMode = 'numeric'; r.appendChild(ri);
+    r.appendChild(btn('Save rate limit', '', async function () { if (await call('adm_cfg', { set: { RateLimitSeconds: ri.value } })) { D.cfg.RateLimitSeconds = ri.value; toast('Saved.'); } }));
+
+    var e = sec('Announcement popup');
+    toggle(e, 'Show announcement', 'Visitors see it once per announcement', 'AnnouncementEnabled', c.AnnouncementEnabled === 'TRUE');
+    var ta = h('textarea', 'inp'); ta.value = c.AnnouncementText || ''; ta.maxLength = 300; ta.placeholder = 'Announcement message'; e.appendChild(ta);
+    e.appendChild(btn('Save announcement', '', async function () { if (await call('adm_cfg', { set: { AnnouncementText: ta.value } })) { D.cfg.AnnouncementText = ta.value; toast('Saved.'); } }));
+
+    var f = sec('Database tab switches (ActiveSheet)');
+    f.appendChild(h('p', 'mut', 'Turning a tab off disables it completely.'));
+    Object.keys(D.tabs).forEach(function (k) { if (k !== 'SystemConfig') toggle(f, k, '', 'ActiveSheet.' + k, D.tabs[k].on); });
+
+    var g = sec('Tools');
+    g.appendChild(btn('Clear System Cache', '', function () {
+      confirmBox('Clear system cache', 'All cached data will be purged and the store will refresh the next time a visitor taps or scrolls.', 'Clear cache', false, async function () { if (await call('adm_clear')) toast('System cache cleared.'); });
+    }));
+    var bn = sec('Banned users'); bn.appendChild(h('p', 'mut', 'Loading...'));
+    (async function () {
+      var b = await call('adm_bans', null, true); bn.innerHTML = ''; bn.appendChild(h('h2', '', 'Banned users'));
+      if (!b || !b.items.length) { bn.appendChild(h('p', 'mut', 'No banned users.')); return; }
+      b.items.forEach(function (x) {
+        var c2 = h('div', 'rv'), t = h('div', 't');
+        t.appendChild(h('b', '', 'Reader ' + x.u)); t.appendChild(h('span', 'chip ' + x.st, x.st));
+        c2.appendChild(t); c2.appendChild(h('p', 'mut', x.d + ' | ' + x.r));
+        if (x.st === 'Active') c2.appendChild(sm('Lift ban', '', function () { confirmBox('Lift ban', 'This user will be able to order, review and vote again.', 'Lift ban', false, async function () { if (await call('adm_unban', { i: x.i })) { toast('Ban lifted.'); cf(); } }); }));
+        bn.appendChild(c2);
+      });
+    })();
+  }
+
+  /* boot */
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  api = ls(URLK);
+  var ses = ls(SESK);
+  if (!api) show('sGate');
+  else if (ses && ses.x > Date.now()) { tok = ses.t; enter(); }
+  else show('sGate');
+})();
+</script>
+</body>
+</html>
